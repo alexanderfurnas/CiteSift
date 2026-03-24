@@ -1,0 +1,161 @@
+# AutoLitReview Pipeline Configuration
+# =====================================
+# This config drives the full pipeline: fetch → filter → classify → select → bibliography
+# Copy this file to pipeline_config.yaml and edit for your project.
+
+project:
+  name: "Science and Power: The Political Science of Science"
+  output_dir: "output"
+
+# ── Input Data ───────────────────────────────────────────────
+data:
+  seed_csv: "seeds.csv"             # CSV with 'doi' or 'openalex_id' column
+  nodes_csv: "openalex_network_nodes_aug.csv"
+  edges_csv: "openalex_network_edges.csv"
+  metadata_csv: "gephi_network_metadata.csv"
+
+# ── OpenAlex API ─────────────────────────────────────────────
+openalex:
+  email: "research@example.com"   # For polite pool (faster rate limits)
+  batch_size: 50                   # IDs per API request (max 50)
+
+# ── Outline Sections ─────────────────────────────────────────
+# Define each section of your outline (book chapters, article sections, etc.).
+# The description is used for keyword generation and the LLM classification prompt.
+outline:
+  sections:
+    - number: 1
+      title: "A New Age of Epistemic Power"
+      description: >
+        Six converging forces reshaping science & politics: Big Science,
+        specialization, globalization, geopolitics/rise of China, heightened
+        stakes, and polarization. Epistemic power: science as organizing
+        reality for collective action. Politicization as evidence of science's power.
+
+    - number: 2
+      title: "Epistemic Infrastructure and the Life of Knowledge"
+      description: >
+        Institutions and practices determining which knowledge claims are
+        recognized, resourced, translated, and made consequential. Four stages:
+        Funding → Advisory/translation → Use/rhetoric → Evaluation/gatekeeping.
+
+    - number: 3
+      title: "Who Funds What Science? Partisan Control and the State"
+      description: >
+        Partisan control of science funding across agencies (NSF, NIH, DoD,
+        DOE, CDC, NASA). Appropriations, grants vs contracts, basic vs
+        mission-oriented research. Competing visions of which science should
+        structure policy.
+
+    - number: 4
+      title: "Advisory Committees and the Architecture of Expertise"
+      description: >
+        Who counts as an 'expert' in government. Federal advisory committees
+        (FACA), composition shifts with partisan control, how advisory
+        recommendations align with policy. Advisory design as a site of
+        democratic contestation.
+
+    - number: 5
+      title: "Policy Knowledge: Think Tanks, Agencies, and Science-Based Expertise"
+      description: >
+        Think tanks and agencies as knowledge intermediaries. Partisan
+        segmentation of policy-knowledge networks. Science-grounded documents
+        as cross-cutting connective tissue in polarized environments.
+
+    - number: 6
+      title: "How Political Elites Talk About Science"
+      description: >
+        Political speech as performance of epistemic authority. References to
+        'science,' 'experts,' 'evidence' in Congressional speeches, hearings,
+        platforms. Rhetorical functions: legitimation, delegitimation, appeals
+        to uncertainty.
+
+    - number: 7
+      title: "What Political Elites Believe About Science and Policy"
+      description: >
+        Elites' scientific beliefs, trust in institutions, epistemic attitudes.
+        How beliefs predict deference to experts, willingness to fund science,
+        support for advisory committees and international collaboration.
+
+    - number: 8
+      title: "Science and the Public: The Social Contract of Knowledge"
+      description: >
+        Public investment in exchange for public benefits. Distribution of
+        benefits from publicly funded science (patents, clinical guidelines,
+        media). Who enjoys the fruits of epistemic power. Universities and
+        the public. Lysenkoism.
+
+    - number: 9
+      title: "Science, Geopolitics, and Knowledge Sovereignty"
+      description: >
+        U.S.–China collaboration, knowledge sovereignty, nationality-based
+        restrictions vs targeted safeguards. International collaboration
+        networks and alliance structures. Geopolitical reshaping of evaluation
+        and collaboration decisions.
+
+    - number: 10
+      title: "Diagnosing Failure Modes of Epistemic Infrastructure"
+      description: >
+        Over-politicization of certain domains, partisan knowledge regimes,
+        opaque advisory systems, blunt geopolitical restrictions, inequalities
+        in who benefits from science. Systematic distortions in the
+        distribution of epistemic power.
+
+    - number: 11
+      title: "Designing for Epistemic Resilience"
+      description: >
+        Transparency, pluralism, robustness to partisan turnover, appropriate
+        insulation with accountability, redundancy across knowledge channels.
+        Reforming advisory appointments, monitoring infrastructures, supporting
+        cross-cutting technocratic bodies.
+
+# ── Filtering ────────────────────────────────────────────────
+filtering:
+  citation_percentile_min: 0.80    # Top 20% by normalized citation percentile
+  kcore_threshold: 10               # Minimum k-core for structural inclusion
+  auto_keywords: true               # Auto-generate keywords from section descriptions
+  # keywords: []                    # Additional manual keywords (regex patterns)
+  relevant_subfields:
+    - "Sociology and Political Science"
+    - "Political Science and International Relations"
+    - "Public Administration"
+    - "History and Philosophy of Science"
+    - "Communication"
+    - "Management, Monitoring, Policy and Law"
+    - "Philosophy"
+    - "Gender Studies"
+    - "Global and Planetary Change"
+    - "Education"
+    - "Safety Research"
+
+# ── Classification ───────────────────────────────────────────
+classification:
+  model: "gpt-4o"                  # OpenAI model for classification
+  temperature: 0.1
+  max_tokens: 4000
+  batch_size: 10                    # Papers per API request
+  concurrency: 10                   # Parallel API requests
+  wave_size: 50                     # Batches per checkpoint save
+  abstract_truncation: 500          # Max chars of abstract sent to LLM
+  timeout: 90                       # Seconds per API call
+  retries: 3
+
+# ── Selection ────────────────────────────────────────────────
+selection:
+  papers_per_section: 50
+  min_score: 5                      # Minimum section score for inclusion
+  deduplicate: true                 # Each paper counts against only one section's quota
+
+# ── Bibliography ─────────────────────────────────────────────
+bibliography:
+  include_abstracts: true
+  synthesize_missing: true          # Use citation contexts for papers without abstracts
+  format: "markdown"                # Output format (currently only markdown)
+
+# ── Override Output Paths (optional) ─────────────────────────
+# paths:
+#   candidates_csv: "output/candidates_with_abstracts.csv"
+#   filtered_csv: "output/filtered_candidates.csv"
+#   progress_json: "output/classification_progress.json"
+#   selected_csv: "output/selected_papers.csv"
+#   bib_dir: "output/annotated_bibliographies"

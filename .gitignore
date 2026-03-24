@@ -1,0 +1,28 @@
+# Data files (too large for git)
+*.csv
+*.json
+!pipeline_config.example.yaml
+
+# Output
+output/
+annotated_bibliographies/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+
+# OS
+.DS_Store
+
+# Old ad-hoc scripts (kept locally, not part of the pipeline)
+classify_all.py
+classify_all_async.py
+classify_final.py
+classify_papers.py
+classify_book.py
+fetch_all_abstracts.py
+
+# Docs
+*.docx
